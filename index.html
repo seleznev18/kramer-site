@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>kramer_ - решатель системы</title>
+  <style>
+    body {font-family: Arial, Helvetica, sans-serif; background:#f5f6f8; color:#222}
+    .container{max-width:680px;margin:36px auto;padding:20px;background:#fff;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,0.07)}
+    h4{margin:0 0 12px}
+    .row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+    label{min-width:46px;display:inline-block}
+    input[type="number"], input[type="text"]{flex:1;padding:8px;border:1px solid #ccc;border-radius:6px;font-size:14px}
+    input[readonly]{background:#f0f0f0}
+    select{width:100%;padding:8px;margin-bottom:14px;border-radius:6px;border:1px solid #ccc}
+    button{padding:10px 14px;border:none;background:#1976d2;color:#fff;border-radius:8px;cursor:pointer;font-size:15px}
+    button:active{transform:translateY(1px)}
+    .note{font-size:13px;color:#555;margin-top:12px}
+    hr{border:none;border-top:1px solid #eee;margin:14px 0}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- выпадающий список с выбранным ключом kramer_ -->
+    <select id="taskKey" aria-label="task key">
+      <option value="other">other</option>
+      <option value="kramer_" selected>kramer_</option>
+      <option value="another">another</option>
+    </select>
+
+    <!-- Заголовок: логин в Moodle -->
+    <h4>seleznevchamp1</h4>
+
+    <p>Введите коэффициенты системы (шестизначный набор):<br>
+      a·x + b·y = e<br>
+      c·x + d·y = f
+    </p>
+
+    <div class="row"><label for="n1">n1</label><input id="n1" type="number" step="any" value="1"></div>
+    <div class="row"><label for="n2">n2</label><input id="n2" type="number" step="any" value="0"></div>
+    <div class="row"><label for="n3">n3</label><input id="n3" type="number" step="any" value="0"></div>
+    <div class="row"><label for="n4">n4</label><input id="n4" type="number" step="any" value="1"></div>
+    <div class="row"><label for="n5">n5</label><input id="n5" type="number" step="any" value="0"></div>
+    <div class="row"><label for="n6">n6</label><input id="n6" type="number" step="any" value="0"></div>
+
+    <hr>
+
+    <div class="row"><label for="result1">x</label><input id="result1" type="text" readonly></div>
+    <div class="row"><label for="result2">y</label><input id="result2" type="text" readonly></div>
+
+    <button id="bt" type="button">Вычислить</button>
+
+    <p class="note">Решение вычисляется по правилу Крамера. Если определитель равен 0 — уникального решения нет.</p>
+  </div>
+
+  <script>
+  (function(){
+    function getNum(id){
+      const v = document.getElementById(id).value;
+      return v === '' ? NaN : parseFloat(v);
+    }
+    function setRes(x,y){
+      document.getElementById('result1').value = x;
+      document.getElementById('result2').value = y;
+    }
+
+    document.getElementById('bt').addEventListener('click', function(){
+      const a = getNum('n1');
+      const b = getNum('n2');
+      const c = getNum('n3');
+      const d = getNum('n4');
+      const e = getNum('n5');
+      const f = getNum('n6');
+
+      if (Number.isNaN(a) || Number.isNaN(b) || Number.isNaN(c) || Number.isNaN(d) || Number.isNaN(e) || Number.isNaN(f)){
+        setRes('Ошибка ввода','Ошибка ввода');
+        return;
+      }
+
+      const D = a * d - b * c;
+      if (Math.abs(D) < 1e-12){
+        setRes('Нет уникального решения','Нет уникального решения');
+        return;
+      }
+
+      const Dx = e * d - b * f;
+      const Dy = a * f - e * c;
+
+      const x = Dx / D;
+      const y = Dy / D;
+
+      function fmt(v){
+        if (!isFinite(v)) return String(v);
+        // округлим до 12 значащих
+        return Number(v.toPrecision(12)).toString();
+      }
+
+      setRes(fmt(x), fmt(y));
+    });
+  })();
+  </script>
+</body>
+</html>
